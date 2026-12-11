@@ -1,0 +1,483 @@
+%% ============================================================
+%%  SEMINAR POSTER — Kayode Daniel Oluwatobi | EEE/20/5675
+%%  Federal University of Technology, Akure (FUTA)
+%%  A1 Landscape | beamerposter
+%% ============================================================
+%%
+%%  HOW TO COMPILE ON OVERLEAF:
+%%  1. Upload this file and futalogo.jpeg to your Overleaf project
+%%  2. Set compiler to XeLaTeX or pdfLaTeX
+%%  3. Compile — download the PDF and send to print shop at A1 size
+%%
+%% ============================================================
+
+\documentclass[final]{beamer}
+
+\usepackage[
+  orientation=landscape,
+  size=a1,
+  scale=1.0
+]{beamerposter}
+
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{ragged2e}
+\usepackage{microtype}
+\usepackage[none]{hyphenat}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+%% ── Colours ─────────────────────────────────────────────────
+\definecolor{fnavy}{RGB}{13,27,62}
+\definecolor{faccent}{RGB}{26,58,110}
+\definecolor{fgold}{RGB}{201,168,76}
+\definecolor{flight}{RGB}{232,238,247}
+\definecolor{fgreen}{RGB}{26,110,58}
+\definecolor{forange}{RGB}{138,74,0}
+\definecolor{fgrey}{RGB}{74,74,90}
+
+%% ── Beamer theme: strip everything, build from scratch ──────
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{}
+\setbeamercolor{background canvas}{bg=white}
+
+%% ── Block style ─────────────────────────────────────────────
+\setbeamercolor{block title}{fg=white, bg=faccent}
+\setbeamercolor{block body}{fg=black, bg=white}
+\setbeamerfont{block title}{size=\large, series=\bfseries}
+\setbeamerfont{block body}{size=\normalsize}
+
+\setbeamertemplate{block begin}{
+  \begin{beamercolorbox}[rounded=false, shadow=false,
+      leftskip=6pt, rightskip=6pt, sep=4pt]{block title}
+    \usebeamerfont{block title}\MakeUppercase{\insertblocktitle}
+  \end{beamercolorbox}
+  \vspace{-1pt}
+  \begin{beamercolorbox}[rounded=false, shadow=false,
+      leftskip=8pt, rightskip=8pt, sep=6pt,
+      colsep*=0pt]{block body}
+  \usebeamerfont{block body}
+  \justifying
+}
+\setbeamertemplate{block end}{
+  \end{beamercolorbox}
+  \vspace{8pt}
+}
+
+%% ── TikZ styles ─────────────────────────────────────────────
+\tikzset{
+  pblock/.style={
+    rectangle, rounded corners=4pt,
+    minimum width=2.4cm, minimum height=0.75cm,
+    text centered, font=\small\bfseries,
+    draw=black!60, line width=0.5pt
+  },
+  arrow/.style={-Stealth, thick, color=fgrey},
+  dasharrow/.style={-Stealth, thick, dashed, color=fgrey}
+}
+
+%% ── Helpers ─────────────────────────────────────────────────
+\newcommand{\sechead}[1]{%
+  \vspace{4pt}
+  {\color{faccent}\bfseries\small\MakeUppercase{#1}}\\[-2pt]
+  {\color{faccent}\rule{\linewidth}{0.6pt}}
+  \vspace{3pt}
+}
+
+\newcommand{\eqbox}[1]{%
+  \vspace{4pt}
+  \begin{beamercolorbox}[rounded=false, leftskip=8pt,
+      rightskip=8pt, sep=4pt, colsep*=0pt]{block body}
+    \colorbox{flight}{\parbox{\dimexpr\linewidth-16pt\relax}{%
+      \centering\small\itshape #1
+    }}
+  \end{beamercolorbox}
+  \vspace{4pt}
+}
+
+%% ─────────────────────────────────────────────────────────────
+\begin{document}
+\begin{frame}[t]{}
+
+%% ══ HEADER ══════════════════════════════════════════════════
+\begin{beamercolorbox}[wd=\paperwidth, ht=12cm,
+    leftskip=1.5cm, rightskip=1.5cm]{headline}
+  \color{white}
+  \vspace{0.4cm}
+  \begin{columns}[c]
+    \begin{column}{0.10\paperwidth}
+      \includegraphics[width=8cm]{futalogo.jpeg}
+    \end{column}
+    \begin{column}{0.78\paperwidth}
+      \centering
+      {\fontsize{32}{40}\bfseries
+        DEVELOPMENT OF AN IoT-BASED MOBILE APPLICATION FOR REMOTE\\[0.3em]
+        MONITORING AND CONTROL OF AN INTELLIGENT INVERTER SYSTEM
+      }\\[0.5em]
+      {\fontsize{22}{28}\bfseries\color{fgold}
+        KAYODE DANIEL OLUWATOBI \quad|\quad EEE/20/5675
+      }\\[0.4em]
+      {\fontsize{16}{22}
+        Supervisor: \textbf{Dr. O. A. Agbolade} \quad|\quad
+        Department of Electrical \& Electronics Engineering,
+        SEET, Federal University of Technology, Akure, Nigeria
+      }
+    \end{column}
+    \begin{column}{0.10\paperwidth}
+      \includegraphics[width=8cm]{futalogo.jpeg}
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+\end{beamercolorbox}
+
+{\color{fgold}\rule{\paperwidth}{4pt}}
+
+\vspace{0.5cm}
+
+%% ══ BODY — 3 columns ═════════════════════════════════════════
+\begin{columns}[t, totalwidth=\paperwidth]
+
+%% ── COLUMN 1 ─────────────────────────────────────────────────
+\begin{column}{0.30\paperwidth}
+
+  \begin{block}{Introduction}
+    In Nigeria, unreliable grid power has pushed households to rely on
+    battery-backed inverter systems. Most inverters however offer no way
+    to monitor battery status or control loads remotely. The inverter runs
+    silently until power is lost with no warning to the user.
+
+    \vspace{6pt}
+    The Internet of Things (IoT) changes this entirely. By embedding
+    wireless connectivity into the inverter controller, users receive live
+    battery data, issue remote commands and get push notifications from
+    anywhere through a smartphone application.
+
+    \vspace{6pt}
+    This project covers the mobile and web application component of a
+    four-part group final year project titled \textit{Design and
+    Implementation of an Intelligent IoT-Enabled Inverter System with
+    Battery-Aware Load Prioritization and Remote Monitoring}, supervised
+    by Dr. O. A. Agbolade at FUTA.
+  \end{block}
+
+  \begin{block}{Problem Statement}
+    When a user is away from home, they have zero visibility into their
+    inverter system. They cannot know if the battery is draining fast,
+    cannot switch off non-critical loads remotely and receive no alert
+    when the battery reaches a critical level.
+
+    \vspace{6pt}
+    Repeated deep discharge cycles caused by unmonitored use significantly
+    reduce the lifespan of lithium batteries (Omar et al., 2014),
+    representing a costly and avoidable loss for Nigerian households.
+  \end{block}
+
+  \begin{block}{Aim \& Objectives}
+    \sechead{Aim}
+    To design and develop an IoT-based mobile and web application providing
+    real-time battery monitoring, remote load control, push notifications
+    and historical energy analytics for the intelligent inverter system.
+
+    \vspace{4pt}
+    \sechead{Objectives}
+    \begin{enumerate}
+      \setlength\itemsep{4pt}
+      \item Implement a real-time dashboard showing live SoC, voltage,
+            current, temperature and per-channel load status.
+      \item Implement remote control for the inverter master switch and
+            individual load output channels.
+      \item Develop a push notification system for critical battery
+            events and auto load shedding alerts.
+      \item Establish secure two-way ESP32-to-app communication and
+            store historical data for chart visualisation.
+    \end{enumerate}
+  \end{block}
+
+  \begin{block}{Expected Contribution to Knowledge}
+    \begin{enumerate}
+      \setlength\itemsep{4pt}
+      \item Complete end-to-end integration of embedded firmware, cloud
+            infrastructure and a mobile interface for home energy
+            management in a Nigerian context.
+      \item A firmware processing pipeline where the ESP32 computes
+            calibrated engineering values before transmitting data,
+            ensuring meaningful rather than raw display.
+      \item Practical treatment of the network infrastructure dependency
+            that IoT monitoring projects frequently overlook.
+    \end{enumerate}
+  \end{block}
+
+\end{column}
+
+%% ── COLUMN 2 (METHODOLOGY) ───────────────────────────────────
+\begin{column}{0.38\paperwidth}
+
+  \begin{block}{Methodology}
+
+    \sechead{System Architecture}
+
+    \begin{figure}
+    \centering
+    \begin{tikzpicture}[scale=0.95, transform shape,
+        node distance=0.5cm and 1.0cm]
+
+      \node[pblock, fill=fgreen!80, text=white]
+        (batt)  {LiFePO\textsubscript{4}\\Battery Pack};
+      \node[pblock, fill=fgreen!80, text=white, right=0.9cm of batt]
+        (bms)   {JK-BMS};
+      \node[pblock, fill=faccent, text=white, right=0.9cm of bms]
+        (esp)   {ESP32\\Microcontroller};
+      \node[pblock, fill=fgrey, text=white,
+            minimum width=3.4cm, below=0.9cm of esp]
+        (router){Home Wi-Fi Router\\or 4G MiFi};
+      \node[pblock, fill=forange, text=white,
+            minimum width=4.2cm, below=0.9cm of router]
+        (cloud) {Firebase Cloud\\(RTDB + Firestore + FCM)};
+      \node[pblock, fill=faccent, text=white,
+            minimum width=2.8cm, below=0.9cm of cloud]
+        (app)   {Mobile / Web\\Application};
+
+      \draw[arrow] (batt) -- node[above,font=\scriptsize]{DC power} (bms);
+      \draw[arrow] (bms)  -- node[above,font=\scriptsize]{UART} (esp);
+      \draw[arrow] (esp)    -- node[right,font=\scriptsize]{MQTT/HTTPS} (router);
+      \draw[arrow] (router) -- node[right,font=\scriptsize]{Internet} (cloud);
+      \draw[arrow] (cloud)  -- node[right,font=\scriptsize]{RTDB listener} (app);
+      \draw[dasharrow] (app.west) to[bend right=45]
+          node[left,font=\scriptsize]{Commands} (cloud.west);
+      \draw[dasharrow] (cloud.east) to[bend left=45]
+          node[right,font=\scriptsize]{FCM push} (app.east);
+
+      \begin{scope}[on background layer]
+        \node[draw=black!20, dashed, rounded corners=4pt,
+              fit=(batt)(bms)(esp), fill=black!3,
+              label={[font=\scriptsize\itshape]above:Hardware Layer}] {};
+      \end{scope}
+
+    \end{tikzpicture}
+    \captionsetup{skip=4pt}
+    \caption*{\small Figure 1: Overall System Communication Architecture}
+    \end{figure}
+
+    \sechead{ESP32 as Central Processing Node}
+
+    The ESP32 sits between raw hardware signals and the cloud, performing
+    real engineering calculations before any data is transmitted.
+
+    \vspace{6pt}
+
+    \begin{figure}
+    \centering
+    \begin{tikzpicture}[scale=0.88, transform shape,
+        node distance=0.4cm and 0.8cm]
+
+      \node[pblock, fill=fgreen!80, text=white, minimum width=2.8cm]
+        (acs)   {ACS712\\(Analog V)};
+      \node[pblock, fill=fgreen!80, text=white, minimum width=2.8cm,
+            below=0.4cm of acs]
+        (vdiv)  {Voltage Divider\\(Analog V)};
+      \node[pblock, fill=fgreen!80, text=white, minimum width=2.8cm,
+            below=0.4cm of vdiv]
+        (ds18)  {DS18B20\\(OneWire)};
+      \node[pblock, fill=fgreen!80, text=white, minimum width=2.8cm,
+            below=0.4cm of ds18]
+        (uart)  {JK-BMS UART\\(Raw Packet)};
+
+      \node[rectangle, rounded corners=4pt,
+            minimum width=3.6cm, minimum height=6.0cm,
+            draw=black!60, fill=faccent, text=white, line width=0.5pt,
+            right=1.4cm of vdiv, align=left, font=\small]
+           (proc)
+           {\textbf{ESP32}\\[3pt]
+            1.\ ADC read\\[1pt]
+            2.\ Current\\[1pt]
+            3.\ Voltage\\[1pt]
+            4.\ Temperature\\[1pt]
+            5.\ BMS parse\\[1pt]
+            6.\ SoC estimate\\[1pt]
+            7.\ Power/channel\\[1pt]
+            8.\ Runtime\\[1pt]
+            9.\ JSON build};
+
+      \node[pblock, fill=forange, text=white, minimum width=2.6cm,
+            right=1.4cm of proc]
+           (json) {JSON Payload\\(MQTT/HTTPS)};
+
+      \draw[arrow] (acs.east)  -- (proc.west |- acs.east);
+      \draw[arrow] (vdiv.east) -- (proc.west |- vdiv.east);
+      \draw[arrow] (ds18.east) -- (proc.west |- ds18.east);
+      \draw[arrow] (uart.east) -- (proc.west |- uart.east);
+      \draw[arrow] (proc.east) -- (json.west);
+
+    \end{tikzpicture}
+    \caption*{\small Figure 2: ESP32 Internal Data Processing Pipeline}
+    \end{figure}
+
+    \sechead{Key Firmware Equations}
+
+    \vspace{4pt}
+    \begin{beamercolorbox}[rounded=false, leftskip=6pt,
+        rightskip=6pt, sep=3pt]{block body}
+      \colorbox{flight}{\parbox{\dimexpr\linewidth-12pt\relax}{%
+        \centering\small
+        $I = \dfrac{V_{\text{sensor}} - V_{\text{zero}}}{S}$
+        \hfill
+        $V_{\text{bat}} = V_{\text{ADC}} \times \dfrac{R_1+R_2}{R_2}$
+        \hfill
+        $P_{\text{ch}} = V_{\text{ch}} \times I_{\text{ch}}$
+        \hfill
+        $T_{\text{rem}} = \dfrac{(S_{\text{curr}}-0.10)\times C_{\text{bat}}}{\bar{I}_{\text{dis}}}$
+      }}
+    \end{beamercolorbox}
+
+    \vspace{8pt}
+    \sechead{Technology Stack}
+
+    \vspace{4pt}
+    \begin{tabular}{|p{3.2cm}|p{5.0cm}|p{6.8cm}|}
+      \hline
+      \rowcolor{faccent}\color{white}\textbf{Layer} &
+      \color{white}\textbf{Technology} &
+      \color{white}\textbf{Purpose} \\
+      \hline
+      Frontend       & React 18 + Recharts            & Dashboard UI and analytics charts \\
+      \hline
+      Mobile         & Expo / Capacitor               & Android and iOS deployment \\
+      \hline
+      Live Data      & Firebase Realtime Database     & 5 s telemetry sync to app \\
+      \hline
+      History        & Cloud Firestore                & Timestamped energy records \\
+      \hline
+      Auth           & Firebase Authentication        & Secure user login (JWT) \\
+      \hline
+      Notifications  & Firebase Cloud Messaging       & Push alerts to device \\
+      \hline
+      Telemetry      & MQTT over WebSocket            & ESP32 to cloud live stream \\
+      \hline
+      Commands       & HTTP REST (Firestore)          & Remote relay switching \\
+      \hline
+    \end{tabular}
+
+  \end{block}
+
+\end{column}
+
+%% ── COLUMN 3 ─────────────────────────────────────────────────
+\begin{column}{0.28\paperwidth}
+
+  \begin{block}{Application Modules}
+    \sechead{Real-Time Dashboard}
+    Circular SoC gauge with semantic colour (green $>$60\%, yellow 20–60\%,
+    red $<$20\%). Live voltage, current, temperature, estimated runtime
+    and per-channel load cards — all visible without scrolling.
+
+    \vspace{6pt}
+    \sechead{Remote Control}
+    Master inverter toggle, individual ON/OFF/AUTO per load channel,
+    SoC threshold configurator. Commands acknowledged by ESP32 within
+    5 seconds; UI reverts on timeout.
+
+    \vspace{6pt}
+    \sechead{Historical Analytics}
+    Line chart of SoC over 24 h / 7 days / 30 days. Bar chart of energy
+    per channel. Daily cost:
+    $\text{Cost} = \bigl(\sum P_h \times 1\,\text{hr}\bigr) \times \text{Tariff}$
+
+    \vspace{6pt}
+    \sechead{Push Notifications}
+    Firebase Cloud Functions dispatch alerts for: SoC $<$ 20\% (warning),
+    SoC $<$ 10\% (critical), auto load shedding, temperature $>$ 70°C
+    and connectivity loss $>$ 60 s.
+  \end{block}
+
+  \begin{block}{Expected Results}
+    \vspace{4pt}
+    \begin{tabular}{|p{4.2cm}|p{4.6cm}|}
+      \hline
+      \rowcolor{faccent}\color{white}\textbf{Requirement} &
+      \color{white}\textbf{Target} \\
+      \hline
+      Data update latency  & $\leq$ 5 s from ESP32       \\ \hline
+      Command latency      & $\leq$ 2 s to relay          \\ \hline
+      Push notification    & $\leq$ 10 s from threshold   \\ \hline
+      App launch           & $\leq$ 3 s cached display    \\ \hline
+      SoC accuracy         & $\pm$5\% of BMS value        \\ \hline
+      Current measurement  & $\pm$2\% of reference meter  \\ \hline
+      System uptime        & $\geq$ 48 h continuous       \\ \hline
+    \end{tabular}
+  \end{block}
+
+  \begin{block}{BEME (Cost Estimate)}
+    \vspace{4pt}
+    \begin{tabular}{|p{5.2cm}|p{3.2cm}|}
+      \hline
+      \rowcolor{faccent}\color{white}\textbf{Item} &
+      \color{white}\textbf{Cost} \\
+      \hline
+      Firebase Spark Plan     & Free     \\ \hline
+      Expo / React / libraries & Free    \\ \hline
+      HiveMQ Cloud (MQTT)     & Free     \\ \hline
+      Mobile data ($\approx$350 MB/mo) & $\approx$\!\textit{N}3,500/mo \\ \hline
+      Dev hardware            & Available \\ \hline
+    \end{tabular}
+    \vspace{6pt}
+
+    Data: $\approx$400 bytes $\times$ 17,280 publishes/day $\approx$ \textbf{6.9 MB/day}
+    $\approx$ \textbf{300–450 MB/month} including protocol overhead.
+  \end{block}
+
+  \begin{block}{Conclusion}
+    This project delivers the user-facing layer of a complete intelligent
+    inverter system. The ESP32 processes raw sensor data into calibrated
+    engineering values before cloud transmission. React, Firebase, MQTT
+    and Expo together produce a responsive, secure application deployable
+    on both web and Android platforms.
+
+    \vspace{6pt}
+    The result gives Nigerian households real-time visibility and remote
+    control over their backup power systems — a capability previously
+    available only in expensive commercial energy management products.
+  \end{block}
+
+  \begin{block}{References (APA)}
+    {\footnotesize
+    Aliyu et al. (2013). \textit{Energy}, 61, 354–367.\\[2pt]
+    Ashton (2009). \textit{RFID Journal}, 22(7), 97–114.\\[2pt]
+    Hannan et al. (2017). \textit{IEEE Access}, 6, 19362–19378.\\[2pt]
+    Konieczny et al. (2024). \textit{Applied Sciences}, 14(19), 8943.\\[2pt]
+    Nitta et al. (2015). \textit{Materials Today}, 18(5), 252–264.\\[2pt]
+    Omar et al. (2014). \textit{Applied Energy}, 113, 1575–1585.\\[2pt]
+    Saleem et al. (2024). \textit{Frontiers in Physics}, 12, 1357209.\\[2pt]
+    OASIS (2019). \textit{MQTT Version 5.0}. docs.oasis-open.org
+    }
+  \end{block}
+
+\end{column}
+
+\end{columns}
+
+\vspace{0.4cm}
+{\color{fgold}\rule{\paperwidth}{4pt}}
+
+%% ══ FOOTER ══════════════════════════════════════════════════
+\begin{beamercolorbox}[wd=\paperwidth, ht=1.8cm,
+    leftskip=1cm, rightskip=1cm]{headline}
+  \color{white}
+  \vspace{0.4cm}
+  \centering
+  {\small
+    Department of Electrical and Electronics Engineering \quad|\quad
+    School of Engineering and Engineering Technology (SEET) \quad|\quad
+    Federal University of Technology, Akure (FUTA) \quad|\quad
+    MAY 2026
+  }
+\end{beamercolorbox}
+
+\end{frame}
+\end{document}

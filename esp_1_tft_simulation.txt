@@ -1,0 +1,816 @@
+#include <NimBLEDevice.h>
+#include <ArduinoJson.h>
+#include <SPI.h>
+#include <TFT_eSPI.h>
+
+// ============================================================
+// SENTRY TFT DISPLAY & TELEMETRY SIMULATOR (ESP32 #1)
+// ============================================================
+// Purpose:
+// Simulates full normal operation of the JK-BMS + Sentry system
+// on the 2.4" ILI9341 TFT display without requiring the physical
+// JK-BMS to be present. Ideal for capturing report photographs
+// of every screen state and operational stage.
+//
+// Automatic Walkthrough Sequence (10 seconds per screen):
+//   Stage 0: Boot Splash Screen & BMS BLE Handshake Logs
+//   Stage 1: Page 1 — Core Metrics (85% SoC, 13.20V, 12.45A, 164.4W)
+//   Stage 2: Page 2 — Thermal Profile & Cell Extremes (28.3C, 29.1C, 31.5C)
+//   Stage 3: Page 3 — Individual 4S Cell Voltages (3.298V - 3.302V)
+//   Stage 4: Page 4 — Load Management: Normal (All 3 Channels ACTIVE)
+//   Stage 5: Page 1 — Moderate Discharge (55% SoC - Amber Bar)
+//   Stage 6: Page 4 — Load Shedding Tier 1 (CH3 Non-crit SHED at <=60% SoC)
+//   Stage 7: Page 4 — Load Shedding Tier 2 (CH2 & CH3 SHED at <=40% SoC)
+//   Stage 8: Page 1 — Critical Battery State (18% SoC - Red Bar)
+//   Stage 9: Splash — Phone Linked via Bluetooth (Dual-BLE Coexistence)
+//
+// Optional USB Serial Monitor Controls (115200 baud):
+//   'p'       -> Pause / Resume auto-cycling on current screen
+//   'n'       -> Next stage immediately
+//   '0' - '9' -> Jump directly to Stage 0..9 and pause for snapping
+// ============================================================
+
+// ============================================================
+// PREMIUM UI ICONS (24x24 monochrome bitmaps)
+// ============================================================
+const unsigned char icon_bluetooth[72] PROGMEM = {
+  0x00, 0x00, 0x00,
+  0x00, 0x18, 0x00,
+  0x00, 0x1C, 0x00,
+  0x00, 0x1E, 0x00,
+  0x00, 0x1F, 0x80,
+  0x00, 0x19, 0xC0,
+  0x01, 0x99, 0xC0,
+  0x03, 0xDB, 0x80,
+  0x03, 0xFF, 0x00,
+  0x01, 0xFE, 0x00,
+  0x00, 0xFC, 0x00,
+  0x00, 0x78, 0x00,
+  0x00, 0xFC, 0x00,
+  0x01, 0xFE, 0x00,
+  0x03, 0xFF, 0x00,
+  0x03, 0xDB, 0x80,
+  0x01, 0x99, 0xC0,
+  0x00, 0x19, 0xC0,
+  0x00, 0x1F, 0x80,
+  0x00, 0x1E, 0x00,
+  0x00, 0x1C, 0x00,
+  0x00, 0x18, 0x00,
+  0x00, 0x00, 0x00,
+  0x00, 0x00, 0x00
+};
+
+const unsigned char icon_wifi[72] PROGMEM = {
+  0x00, 0x00, 0x00,
+  0x00, 0x00, 0x00,
+  0x00, 0x00, 0x00,
+  0x00, 0x7E, 0x00,
+  0x01, 0xFF, 0x80,
+  0x03, 0xC3, 0xC0,
+  0x0F, 0x00, 0xF0,
+  0x1C, 0x00, 0x38,
+  0x30, 0x00, 0x0C,
+  0x60, 0x00, 0x06,
+  0x40, 0x00, 0x02,
+  0x00, 0x7E, 0x00,
+  0x00, 0xFF, 0x00,
+  0x01, 0xFF, 0x80,
+  0x03, 0xC3, 0xC0,
+  0x03, 0x00, 0xC0,
+  0x01, 0x00, 0x80,
+  0x00, 0x00, 0x00,
+  0x00, 0x18, 0x00,
+  0x00, 0x3C, 0x00,
+  0x00, 0x3C, 0x00,
+  0x00, 0x18, 0x00,
+  0x00, 0x00, 0x00
+};
+
+const unsigned char icon_temp[72] PROGMEM = {
+  0x00, 0x00, 0x00,
+  0x00, 0x3C, 0x00,
+  0x00, 0x7E, 0x00,
+  0x00, 0x66, 0x00,
+  0x00, 0x66, 0x00,
+  0x00, 0x66, 0x00,
+  0x00, 0x66, 0x00,
+  0x00, 0x66, 0x00,
+  0x00, 0x66, 0x00,
+  0x00, 0x66, 0x00,
+  0x00, 0x66, 0x00,
+  0x00, 0x66, 0x00,
+  0x00, 0x66, 0x00,
+  0x00, 0x66, 0x00,
+  0x00, 0x66, 0x00,
+  0x00, 0x66, 0x00,
+  0x01, 0xE7, 0x80,
+  0x03, 0xFF, 0xC0,
+  0x07, 0xFF, 0xE0,
+  0x07, 0xFF, 0xE0,
+  0x03, 0xFF, 0xC0,
+  0x01, 0xFF, 0x80,
+  0x00, 0x7E, 0x00,
+  0x00, 0x00, 0x00
+};
+
+const unsigned char icon_battery[72] PROGMEM = {
+  0x00, 0x00, 0x00,
+  0x00, 0x00, 0x00,
+  0x00, 0x1F, 0x80,
+  0x00, 0x3F, 0xC0,
+  0x00, 0x60, 0x60,
+  0x03, 0xFF, 0xE0,
+  0x07, 0xFF, 0xE0,
+  0x06, 0x00, 0x60,
+  0x06, 0x00, 0x60,
+  0x06, 0x00, 0x60,
+  0x06, 0x00, 0x60,
+  0x06, 0x00, 0x60,
+  0x06, 0x00, 0x60,
+  0x06, 0x00, 0x60,
+  0x06, 0x00, 0x60,
+  0x06, 0x00, 0x60,
+  0x06, 0x00, 0x60,
+  0x06, 0x00, 0x60,
+  0x06, 0x00, 0x60,
+  0x06, 0x00, 0x60,
+  0x06, 0x00, 0x60,
+  0x03, 0xFF, 0xE0,
+  0x01, 0xFF, 0xC0,
+  0x00, 0x00, 0x00
+};
+
+TFT_eSPI tft = TFT_eSPI();
+
+// ============================================================
+// PIN DEFINITIONS & HARDWARE ASSIGNMENTS
+// ============================================================
+#define UART_TX_PIN 17  // Connects to ESP32 #2 RX (GPIO 16)
+#define UART_RX_PIN 16  // Connects to ESP32 #2 TX (GPIO 17)
+
+const int RELAY_CH1_PIN = 25;   // CH1: Critical Loads
+const int RELAY_CH2_PIN = 26;   // CH2: Major Loads
+const int RELAY_CH3_PIN = 27;   // CH3: Non-essential Loads
+const bool RELAY_ACTIVE_LOW = false;
+
+struct LoadChannel {
+    const char* name;
+    int pin;
+    float offThreshold;
+    float hysteresis;
+    bool isOn;
+};
+
+LoadChannel channels[3] = {
+    {"CH1 (critical)", RELAY_CH1_PIN, 10.0, 5.0, true},
+    {"CH2 (mid)",      RELAY_CH2_PIN, 40.0, 5.0, true},
+    {"CH3 (non-crit)", RELAY_CH3_PIN, 60.0, 5.0, true},
+};
+
+const int NUM_CHANNELS = 3;
+String currentMode = "AUTO";
+String lastLoadManagerCommandId = "";
+
+// ============================================================
+// BLE SERVER FOR PHONE OFFLINE CONTROL
+// ============================================================
+#define SENTRY_SERVICE_UUID        "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
+#define SENTRY_CTRL_CHAR_UUID      "beb5483e-36e1-4688-b7f5-ea07361b26a8"
+
+NimBLEServer* pServer = nullptr;
+NimBLECharacteristic* pCtrlChar = nullptr;
+volatile bool blePhoneConnected = false;
+bool bmsConnected = true;
+
+// ============================================================
+// Parsed BMS Data Structure
+// ============================================================
+struct BMSData {
+    float cellVoltages[32];
+    float cellResistances[32];
+    int activeCells;
+    float avgVoltage;
+    float deltaVoltage;
+    int maxCell;
+    int minCell;
+    float mosTemp;
+    float temp1;
+    float temp2;
+    float totalVoltage;
+    float current;
+    float power;
+    float balanceCurrent;
+    int soc;
+    float capacityRemaining;
+    float nominalCapacity;
+    uint32_t cycleCount;
+    int soh;
+    uint32_t runtime;
+    bool charging;
+    bool discharging;
+    bool balancing;
+    bool heating;
+    uint8_t chargeStatus;
+    uint32_t errorsBitmask;
+    bool valid;
+    int rssi;
+} bmsData;
+
+// Top-bar & load current status (pre-populated with realistic defaults)
+bool sysWifi = true;
+String sysTime = "14:32";
+String sysC1 = "1.2";
+String sysC2 = "2.5";
+String sysC3 = "3.4";
+
+// Simulation Walkthrough State
+int simStage = 0;
+const int TOTAL_STAGES = 10;
+bool simPaused = false;
+unsigned long lastStageChange = 0;
+const unsigned long STAGE_DURATION_MS = 10000; // 10 seconds per screen to snap photos
+unsigned long lastUartSend = 0;
+const unsigned long UART_SEND_INTERVAL = 5000;
+
+// Forward declarations
+void drawStaticUI();
+void updateLiveValues();
+void showSplashScreen();
+void tftLog(String msg);
+void applySimulationStage(int stage);
+void sendOverUART();
+void sendBLEStateNotify();
+
+// ============================================================
+// RELAY ACTUATION
+// ============================================================
+void setRelay(LoadChannel &ch, bool on) {
+    ch.isOn = on;
+    bool pinState = RELAY_ACTIVE_LOW ? !on : on;
+    digitalWrite(ch.pin, pinState ? HIGH : LOW);
+}
+
+// ============================================================
+// TFT DISPLAY RENDERING (IDENTICAL TO PRODUCTION UI)
+// ============================================================
+#define TFT_BG         0xF7BE
+#define TFT_TEXT       0x18E3
+#define TFT_TEXT_LIGHT 0x4A69
+#define TFT_ACCENT     0x07E0
+#define TFT_WARN       0xFDA0
+#define TFT_CRIT       0xF800
+#define TFT_CARD_BG    0xFFFF
+#define TFT_CARD_BORD  0xE71C
+#define TFT_SENTRY_GRN 0x03E0
+#define TFT_BLE_ON     0x041F
+#define TFT_BLE_OFF    0x8410
+
+int tftLogY = 85;
+int currentPage = 0;
+
+void drawCard(int x, int y, int w, int h, const char* title) {
+    tft.fillRoundRect(x, y, w, h, 8, TFT_CARD_BG);
+    tft.drawRoundRect(x, y, w, h, 8, TFT_CARD_BORD);
+    tft.setTextColor(TFT_TEXT_LIGHT, TFT_CARD_BG);
+    tft.setFreeFont(&FreeSans9pt7b);
+    tft.setTextDatum(TL_DATUM);
+    tft.drawString(title, x + 10, y + 8);
+}
+
+void showSplashScreen() {
+    tft.fillScreen(TFT_BG);
+    tft.setTextColor(TFT_ACCENT, TFT_BG);
+    tft.setFreeFont(&FreeSansBold18pt7b);
+    tft.setTextDatum(TC_DATUM);
+    tft.drawString("Sentry", 160, 20);
+
+    tft.setTextColor(TFT_TEXT_LIGHT, TFT_BG);
+    tft.setFreeFont(&FreeSans9pt7b);
+    tft.drawString("Smart Energy System", 160, 50);
+
+    tftLogY = 85;
+}
+
+void tftLog(String msg) {
+    tft.setTextColor(TFT_TEXT, TFT_BG);
+    tft.setTextFont(1);
+    tft.setFreeFont(NULL);
+    tft.setTextDatum(TL_DATUM);
+    tft.setTextPadding(300);
+    tft.drawString(msg, 10, tftLogY);
+    tftLogY += 14;
+    if (tftLogY > 220) {
+        tftLogY = 85;
+        tft.fillRect(0, 85, 320, 150, TFT_BG);
+    }
+}
+
+void drawTopBar() {
+    tft.fillRect(0, 0, 320, 28, TFT_BG);
+    tft.drawFastHLine(0, 28, 320, TFT_CARD_BORD);
+
+    tft.setTextColor(TFT_SENTRY_GRN, TFT_BG);
+    tft.setFreeFont(&FreeSansBold9pt7b);
+    tft.setTextDatum(TL_DATUM);
+    tft.drawString("Sentry", 12, 6);
+
+    uint16_t bleCol = (bmsConnected || blePhoneConnected) ? TFT_BLE_ON : TFT_BLE_OFF;
+    tft.drawBitmap(130, 2, icon_bluetooth, 24, 24, bleCol);
+
+    uint16_t wifiCol = sysWifi ? TFT_BLE_ON : TFT_BLE_OFF;
+    tft.drawBitmap(160, 2, icon_wifi, 24, 24, wifiCol);
+
+    tft.setTextColor(TFT_TEXT_LIGHT, TFT_BG);
+    tft.setFreeFont(&FreeSans9pt7b);
+    tft.setTextDatum(TR_DATUM);
+    tft.drawString(sysTime, 308, 6);
+}
+
+void drawPageIndicator() {
+    int startX = 160 - (4 * 14) / 2;
+    for (int i = 0; i < 4; i++) {
+        if (i == currentPage) {
+            tft.fillRoundRect(startX + (i * 14), 232, 12, 4, 2, TFT_ACCENT);
+        } else {
+            tft.fillCircle(startX + (i * 14) + 4, 234, 2, TFT_CARD_BORD);
+        }
+    }
+}
+
+void drawMetric(int x, int y, const char* value, const char* unit, uint16_t color = TFT_TEXT) {
+    tft.setTextColor(color, TFT_CARD_BG);
+    tft.setFreeFont(&FreeSansBold12pt7b);
+    tft.setTextDatum(ML_DATUM);
+    tft.drawString(value, x, y);
+    int valWidth = tft.textWidth(value);
+    tft.setTextColor(TFT_TEXT_LIGHT, TFT_CARD_BG);
+    tft.setFreeFont(&FreeSans9pt7b);
+    tft.drawString(unit, x + valWidth + 4, y + 2);
+}
+
+void drawStaticUI() {
+    tft.fillScreen(TFT_BG);
+    drawTopBar();
+
+    if (currentPage == 0) {
+        drawCard(10, 36, 145, 90, "STATE OF CHARGE");
+        drawCard(165, 36, 145, 90, "PACK VOLTAGE");
+        drawCard(10, 134, 145, 90, "PACK CURRENT");
+        drawCard(165, 134, 145, 90, "OUTPUT POWER");
+    } else if (currentPage == 1) {
+        drawCard(10, 36, 95, 90, "TEMP 1");
+        drawCard(112, 36, 95, 90, "TEMP 2");
+        drawCard(215, 36, 95, 90, "MOS TEMP");
+        drawCard(10, 134, 145, 90, "HIGHEST CELL");
+        drawCard(165, 134, 145, 90, "LOWEST CELL");
+    } else if (currentPage == 2) {
+        drawCard(10, 36, 300, 188, "INDIVIDUAL CELL VOLTAGES");
+    } else if (currentPage == 3) {
+        drawCard(10, 36, 300, 188, "LOAD MANAGEMENT");
+    }
+
+    drawPageIndicator();
+}
+
+void updateLiveValues() {
+    if (!bmsData.valid) return;
+    char buf[32];
+
+    if (currentPage == 0) {
+        sprintf(buf, "%d", bmsData.soc);
+        drawMetric(20, 85, buf, "%");
+        int barW = map(constrain(bmsData.soc, 0, 100), 0, 100, 0, 125);
+        tft.fillRoundRect(20, 108, 125, 6, 3, TFT_CARD_BORD);
+        uint16_t socCol = bmsData.soc > 60 ? TFT_ACCENT : (bmsData.soc > 20 ? TFT_WARN : TFT_CRIT);
+        tft.fillRoundRect(20, 108, barW, 6, 3, socCol);
+
+        sprintf(buf, "%.2f", bmsData.totalVoltage);
+        drawMetric(175, 85, buf, "V");
+
+        sprintf(buf, "%.2f", bmsData.current);
+        drawMetric(20, 183, buf, "A");
+
+        sprintf(buf, "%.1f", bmsData.power);
+        drawMetric(175, 183, buf, "W");
+    } else if (currentPage == 1) {
+        sprintf(buf, "%.1f", bmsData.temp1);
+        drawMetric(20, 85, buf, "C");
+
+        sprintf(buf, "%.1f", bmsData.temp2);
+        drawMetric(122, 85, buf, "C");
+
+        sprintf(buf, "%.1f", bmsData.mosTemp);
+        drawMetric(225, 85, buf, "C");
+
+        sprintf(buf, "C%d %.3f", bmsData.maxCell, bmsData.cellVoltages[bmsData.maxCell - 1]);
+        drawMetric(20, 183, buf, "V");
+
+        sprintf(buf, "C%d %.3f", bmsData.minCell, bmsData.cellVoltages[bmsData.minCell - 1]);
+        drawMetric(175, 183, buf, "V");
+    } else if (currentPage == 2) {
+        sprintf(buf, "%.3f", bmsData.cellVoltages[0]);
+        drawMetric(20, 75, buf, "V");
+
+        sprintf(buf, "%.3f", bmsData.cellVoltages[1]);
+        drawMetric(20, 175, buf, "V");
+
+        sprintf(buf, "%.3f", bmsData.cellVoltages[2]);
+        drawMetric(175, 75, buf, "V");
+
+        sprintf(buf, "%.3f", bmsData.cellVoltages[3]);
+        drawMetric(175, 175, buf, "V");
+    } else if (currentPage == 3) {
+        tft.setTextColor(TFT_TEXT, TFT_CARD_BG);
+        tft.setFreeFont(&FreeSansBold9pt7b);
+        tft.setTextDatum(TL_DATUM);
+        sprintf(buf, "Mode: %s", currentMode.c_str());
+        tft.drawString(buf, 20, 60);
+
+        auto drawChannel = [&](int y, const char* name, bool on, String cur) {
+            tft.setTextColor(TFT_TEXT, TFT_CARD_BG);
+            tft.setFreeFont(&FreeSans9pt7b);
+            tft.drawString(name, 20, y);
+            tft.drawString(cur + " A", 170, y);
+            uint16_t statusCol = on ? TFT_ACCENT : TFT_CRIT;
+            tft.setTextColor(statusCol, TFT_CARD_BG);
+            tft.setFreeFont(&FreeSansBold9pt7b);
+            tft.drawString(on ? "ACTIVE" : "SHED", 240, y);
+        };
+
+        drawChannel(90,  "CH1: Critical", channels[0].isOn, sysC1);
+        drawChannel(130, "CH2: Major",    channels[1].isOn, sysC2);
+        drawChannel(170, "CH3: Non-crit", channels[2].isOn, sysC3);
+    }
+}
+
+// ============================================================
+// POPULATE REALISTIC BASE TELEMETRY (MATCHES REPORT TABLE 4.1)
+// ============================================================
+void initSimulatedBMSData() {
+    memset(&bmsData, 0, sizeof(bmsData));
+    bmsData.activeCells       = 4;
+    bmsData.cellVoltages[0]   = 3.298f; // Lowest cell (C1)
+    bmsData.cellVoltages[1]   = 3.301f;
+    bmsData.cellVoltages[2]   = 3.302f; // Highest cell (C3)
+    bmsData.cellVoltages[3]   = 3.303f;
+    // Set C3 as max (3.302V) and C1 as min (3.298V) to match Table 4.1 in report.tex
+    bmsData.cellVoltages[3]   = 3.301f;
+    bmsData.minCell           = 1;
+    bmsData.maxCell           = 3;
+    bmsData.avgVoltage        = 3.301f;
+    bmsData.deltaVoltage      = 0.004f;
+
+    bmsData.cellResistances[0]= 0.051f;
+    bmsData.cellResistances[1]= 0.052f;
+    bmsData.cellResistances[2]= 0.051f;
+    bmsData.cellResistances[3]= 0.053f;
+
+    bmsData.totalVoltage      = 13.204f;
+    bmsData.current           = 12.450f;
+    bmsData.power             = 164.39f;
+    bmsData.soc               = 85;
+    bmsData.soh               = 100;
+    bmsData.capacityRemaining = 85.0f;
+    bmsData.nominalCapacity   = 100.0f;
+    bmsData.temp1             = 28.3f;
+    bmsData.temp2             = 29.1f;
+    bmsData.mosTemp           = 31.5f;
+    bmsData.balanceCurrent    = 0.012f;
+    bmsData.cycleCount        = 4;
+    bmsData.runtime           = 14820;
+    bmsData.charging          = true;
+    bmsData.discharging       = true;
+    bmsData.balancing         = false;
+    bmsData.heating           = false;
+    bmsData.errorsBitmask     = 0;
+    bmsData.rssi              = -58;
+    bmsData.valid             = true;
+}
+
+// ============================================================
+// APPLY SIMULATION STAGE FOR PHOTOGRAPHING
+// ============================================================
+void applySimulationStage(int stage) {
+    initSimulatedBMSData();
+    bmsConnected = true;
+    currentMode = "AUTO";
+
+    switch (stage) {
+        case 0: {
+            // Stage 0: Startup Splash Screen + BMS Connection Handshake Logs
+            Serial.println("[SIM STAGE 0] Boot Splash Screen & BMS Handshake Logs");
+            bmsConnected = false;
+            showSplashScreen();
+            tftLog("Connecting to BMS...");
+            delay(1200);
+            tftLog("Initializing BMS data stream...");
+            delay(1200);
+            tftLog("BMS connected! Dashboard loading...");
+            break;
+        }
+
+        case 1: {
+            // Stage 1: Carousel Page 1 — Core Battery Metrics (85% SoC, Green Bar)
+            Serial.println("[SIM STAGE 1] Page 1: Core Metrics (85% SoC, 13.20V, 12.45A, 164.4W)");
+            currentPage = 0;
+            setRelay(channels[0], true);
+            setRelay(channels[1], true);
+            setRelay(channels[2], true);
+            sysC1 = "1.2"; sysC2 = "2.5"; sysC3 = "3.4";
+            drawStaticUI();
+            updateLiveValues();
+            break;
+        }
+
+        case 2: {
+            // Stage 2: Carousel Page 2 — Temperatures & Cell Extremes
+            Serial.println("[SIM STAGE 2] Page 2: Temperatures (28.3C, 29.1C, 31.5C) & Min/Max Cells");
+            currentPage = 1;
+            drawStaticUI();
+            updateLiveValues();
+            break;
+        }
+
+        case 3: {
+            // Stage 3: Carousel Page 3 — Individual 4S Cell Voltages
+            Serial.println("[SIM STAGE 3] Page 3: Individual Cell Voltages (3.298V - 3.302V)");
+            currentPage = 2;
+            drawStaticUI();
+            updateLiveValues();
+            break;
+        }
+
+        case 4: {
+            // Stage 4: Carousel Page 4 — Load Management (All 3 Channels ACTIVE at 85% SoC)
+            Serial.println("[SIM STAGE 4] Page 4: Load Management — All Channels ACTIVE (85% SoC)");
+            currentPage = 3;
+            setRelay(channels[0], true);
+            setRelay(channels[1], true);
+            setRelay(channels[2], true);
+            sysC1 = "1.2"; sysC2 = "2.5"; sysC3 = "3.4";
+            drawStaticUI();
+            updateLiveValues();
+            break;
+        }
+
+        case 5: {
+            // Stage 5: Carousel Page 1 — Moderate SoC (55% SoC, Amber/Yellow Bar)
+            Serial.println("[SIM STAGE 5] Page 1: Moderate State of Charge (55% SoC - Amber Bar)");
+            bmsData.soc          = 55;
+            bmsData.totalVoltage = 12.84f;
+            bmsData.current      = 3.70f;
+            bmsData.power        = 47.5f;
+            currentPage = 0;
+            drawStaticUI();
+            updateLiveValues();
+            break;
+        }
+
+        case 6: {
+            // Stage 6: Carousel Page 4 — Tier 1 Load Shedding (CH3 SHED at 55% SoC)
+            Serial.println("[SIM STAGE 6] Page 4: Load Shedding Tier 1 — CH3 Non-crit SHED (55% SoC)");
+            bmsData.soc          = 55;
+            bmsData.totalVoltage = 12.84f;
+            bmsData.current      = 3.70f;
+            bmsData.power        = 47.5f;
+            setRelay(channels[0], true);
+            setRelay(channels[1], true);
+            setRelay(channels[2], false); // CH3 shed below 60%
+            sysC1 = "1.2"; sysC2 = "2.5"; sysC3 = "0.0";
+            currentPage = 3;
+            drawStaticUI();
+            updateLiveValues();
+            break;
+        }
+
+        case 7: {
+            // Stage 7: Carousel Page 4 — Tier 2 Load Shedding (CH2 & CH3 SHED at 35% SoC)
+            Serial.println("[SIM STAGE 7] Page 4: Load Shedding Tier 2 — CH2 & CH3 SHED (35% SoC)");
+            bmsData.soc          = 35;
+            bmsData.totalVoltage = 12.52f;
+            bmsData.current      = 1.20f;
+            bmsData.power        = 15.0f;
+            setRelay(channels[0], true);
+            setRelay(channels[1], false); // CH2 shed below 40%
+            setRelay(channels[2], false); // CH3 shed below 60%
+            sysC1 = "1.2"; sysC2 = "0.0"; sysC3 = "0.0";
+            currentPage = 3;
+            drawStaticUI();
+            updateLiveValues();
+            break;
+        }
+
+        case 8: {
+            // Stage 8: Carousel Page 1 — Critical Battery SoC (18% SoC, Red Bar)
+            Serial.println("[SIM STAGE 8] Page 1: Low State of Charge Warning (18% SoC - Red Bar)");
+            bmsData.soc          = 18;
+            bmsData.totalVoltage = 12.08f;
+            bmsData.current      = 1.15f;
+            bmsData.power        = 13.9f;
+            currentPage = 0;
+            drawStaticUI();
+            updateLiveValues();
+            break;
+        }
+
+        case 9: {
+            // Stage 9: Phone Linked via Bluetooth Screen (Dual-BLE Coexistence)
+            Serial.println("[SIM STAGE 9] Splash: Phone Linked via Bluetooth (BMS link paused)");
+            bmsConnected = false;
+            showSplashScreen();
+            tftLog("Phone linked via Bluetooth");
+            tftLog("BMS link paused temporarily");
+            break;
+        }
+    }
+
+    sendOverUART();
+    sendBLEStateNotify();
+}
+
+// ============================================================
+// UART & BLE SYNCHRONIZATION (SO ESP32 #2 & PHONE APP ALSO WORK)
+// ============================================================
+void sendOverUART() {
+    if (!bmsData.valid) return;
+
+    StaticJsonDocument<2048> doc;
+    doc["soc"]   = bmsData.soc;
+    doc["soh"]   = bmsData.soh;
+    doc["v"]     = serialized(String(bmsData.totalVoltage, 3));
+    doc["i"]     = serialized(String(bmsData.current, 3));
+    doc["p"]     = serialized(String(bmsData.power, 2));
+    doc["cap"]   = serialized(String(bmsData.capacityRemaining, 2));
+    doc["fcap"]  = serialized(String(bmsData.nominalCapacity, 2));
+    doc["t1"]    = serialized(String(bmsData.temp1, 1));
+    doc["t2"]    = serialized(String(bmsData.temp2, 1));
+    doc["mos"]   = serialized(String(bmsData.mosTemp, 1));
+    doc["bal"]   = serialized(String(bmsData.balanceCurrent, 3));
+    doc["cyc"]   = bmsData.cycleCount;
+    doc["rt"]    = bmsData.runtime;
+    doc["cm"]    = bmsData.charging;
+    doc["dm"]    = bmsData.discharging;
+    doc["blk"]   = bmsData.balancing;
+    doc["htg"]   = bmsData.heating;
+    doc["err"]   = bmsData.errorsBitmask;
+    doc["cs"]    = bmsData.chargeStatus;
+    doc["rssi"]  = bmsData.rssi;
+    doc["cells"] = bmsData.activeCells;
+    doc["dv"]    = serialized(String(bmsData.deltaVoltage, 3));
+    doc["avg"]   = serialized(String(bmsData.avgVoltage, 3));
+
+    doc["mode"]      = currentMode;
+    doc["commandId"] = lastLoadManagerCommandId;
+    doc["l1"]        = channels[0].isOn ? 1 : 0;
+    doc["l2"]        = channels[1].isOn ? 1 : 0;
+    doc["l3"]        = channels[2].isOn ? 1 : 0;
+
+    JsonArray cv = doc.createNestedArray("cv");
+    for (int i = 0; i < bmsData.activeCells; i++) {
+        cv.add(serialized(String(bmsData.cellVoltages[i], 3)));
+    }
+
+    JsonArray cr = doc.createNestedArray("cr");
+    for (int i = 0; i < bmsData.activeCells; i++) {
+        cr.add(serialized(String(bmsData.cellResistances[i], 3)));
+    }
+
+    serializeJson(doc, Serial2);
+    Serial2.println();
+}
+
+class MyServerCallbacks : public NimBLEServerCallbacks {
+    void onConnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo) override {
+        blePhoneConnected = true;
+        sendBLEStateNotify();
+    }
+    void onDisconnect(NimBLEServer* pServer, NimBLEConnInfo& connInfo, int reason) override {
+        blePhoneConnected = false;
+        NimBLEDevice::startAdvertising();
+    }
+};
+
+void sendBLEStateNotify() {
+    if (!blePhoneConnected || !pCtrlChar) return;
+    StaticJsonDocument<256> doc;
+    doc["mode"]      = currentMode;
+    doc["ch1"]       = channels[0].isOn;
+    doc["ch2"]       = channels[1].isOn;
+    doc["ch3"]       = channels[2].isOn;
+    doc["commandId"] = lastLoadManagerCommandId;
+    doc["soc"]       = bmsData.soc;
+    doc["v"]         = serialized(String(bmsData.totalVoltage, 2));
+    doc["i"]         = serialized(String(bmsData.current, 2));
+    doc["p"]         = serialized(String(bmsData.power, 1));
+    char buffer[256];
+    size_t len = serializeJson(doc, buffer);
+    pCtrlChar->setValue((uint8_t*)buffer, len);
+    pCtrlChar->notify();
+}
+
+void setupBLEServer() {
+    pServer = NimBLEDevice::createServer();
+    pServer->setCallbacks(new MyServerCallbacks());
+    NimBLEService* pControlService = pServer->createService(SENTRY_SERVICE_UUID);
+    pCtrlChar = pControlService->createCharacteristic(
+        SENTRY_CTRL_CHAR_UUID,
+        NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::NOTIFY
+    );
+    pControlService->start();
+    NimBLEAdvertising* pAdvertising = NimBLEDevice::getAdvertising();
+    pAdvertising->addServiceUUID(SENTRY_SERVICE_UUID);
+    pAdvertising->setName("Sentry");
+    pAdvertising->enableScanResponse(true);
+    pAdvertising->start();
+}
+
+// ============================================================
+// SETUP
+// ============================================================
+void setup() {
+    Serial.begin(115200);
+    Serial2.setRxBufferSize(2048);
+    Serial2.begin(115200, SERIAL_8N1, UART_RX_PIN, UART_TX_PIN);
+    Serial2.setTimeout(50);
+    delay(500);
+
+    Serial.println("=========================================================");
+    Serial.println("SENTRY TFT SIMULATOR — REPORT PHOTOGRAPHY MODE");
+    Serial.println("Auto-cycles through all 10 display states every 10s.");
+    Serial.println("Commands: 'p' = Pause/Resume, 'n' = Next, '0'-'9' = Stage");
+    Serial.println("=========================================================");
+
+    for (int i = 0; i < NUM_CHANNELS; i++) {
+        pinMode(channels[i].pin, OUTPUT);
+        setRelay(channels[i], true);
+    }
+
+    tft.init();
+    tft.setRotation(1); // Landscape (320x240)
+
+    NimBLEDevice::init("Sentry");
+    setupBLEServer();
+
+    simStage = 0;
+    lastStageChange = millis();
+    applySimulationStage(simStage);
+}
+
+// ============================================================
+// MAIN LOOP
+// ============================================================
+void loop() {
+    unsigned long now = millis();
+
+    // Auto-advance simulation stages every 10 seconds (unless paused)
+    if (!simPaused && (now - lastStageChange >= STAGE_DURATION_MS)) {
+        lastStageChange = now;
+        simStage = (simStage + 1) % TOTAL_STAGES;
+        applySimulationStage(simStage);
+    }
+
+    // Periodic UART push to keep ESP32 #2 / Firebase / Web App updated too
+    if (now - lastUartSend >= UART_SEND_INTERVAL) {
+        lastUartSend = now;
+        sendOverUART();
+        sendBLEStateNotify();
+    }
+
+    // Optional: Read time from ESP32 #2 if connected and NTP-synced
+    if (Serial2.available()) {
+        String line = Serial2.readStringUntil('\n');
+        line.trim();
+        StaticJsonDocument<384> doc;
+        if (!deserializeJson(doc, line)) {
+            if (doc["cmd"] == "status") {
+                String t = doc["time"] | "--:--";
+                if (t != "--:--" && t.length() > 0) {
+                    sysTime = t;
+                }
+            }
+        }
+    }
+
+    // Optional USB Serial Monitor interactive controls for easy photo snapping
+    if (Serial.available()) {
+        String cmd = Serial.readStringUntil('\n');
+        cmd.trim();
+        if (cmd.equalsIgnoreCase("p")) {
+            simPaused = !simPaused;
+            lastStageChange = now;
+            Serial.printf("[SIM] Auto-cycle %s on Stage %d\n", simPaused ? "PAUSED" : "RESUMED", simStage);
+        } else if (cmd.equalsIgnoreCase("n")) {
+            lastStageChange = now;
+            simStage = (simStage + 1) % TOTAL_STAGES;
+            applySimulationStage(simStage);
+        } else if (cmd.length() == 1 && cmd[0] >= '0' && cmd[0] <= '9') {
+            simStage = cmd[0] - '0';
+            simPaused = true; // Pause on the selected stage so you can snap calmly
+            lastStageChange = now;
+            Serial.printf("[SIM] Jumped to Stage %d (PAUSED — type 'p' to resume auto-cycle)\n", simStage);
+            applySimulationStage(simStage);
+        }
+    }
+
+    delay(20);
+}

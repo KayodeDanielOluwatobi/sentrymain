@@ -3,7 +3,7 @@
 %%  Design and Implementation of an IoT-Enabled Inverter System
 %%  with Battery-Aware Load Prioritization and Remote Monitoring
 %%
-%%  Kayode Daniel Oluwatobi | EEE/20/5675
+%%  KAYODE, DANIEL OLUWATOBI | EEE/20/5675
 %%  Federal University of Technology, Akure (FUTA)
 %%  Department of Electrical and Electronics Engineering
 %%  AUGUST, 2026
@@ -246,7 +246,7 @@
   \vspace{0.8cm}
 
   {\fontsize{14}{20}\bfseries
-    DESIGN AND IMPLEMENTATION OF AN IoT-ENABLED INVERTER SYSTEM
+    DESIGN AND IMPLEMENTATION OF AN INTERNET OF THINGS ENABLED INVERTER SYSTEM
     WITH BATTERY-AWARE LOAD PRIORITIZATION
     AND REMOTE MONITORING
   }
@@ -257,7 +257,7 @@
 
   \vspace{0.1cm}
 
-  {\fontsize{12}{16} DANIEL OLUWATOBI, KAYODE }\\[0.3em]
+  {\fontsize{12}{16} KAYODE, DANIEL OLUWATOBI }\\[0.3em]
   {\fontsize{12}{16} EEE/20/5675}
 
   \vspace{0.8cm}
@@ -287,7 +287,7 @@
 
  \vfill
 \begin{flushright}
-  {\normalsize AUGUST, 2026}
+  {\normalsize SEPTEMBER, 2026}
 \end{flushright}
 \end{center}
 
@@ -304,7 +304,7 @@
 \vspace{10pt}
 
 This document certifies that this report provides a comprehensive record
-on the final-year undergraduate project work done by KAYODE DANIEL
+on the final-year undergraduate project work done by KAYODE, DANIEL
 OLUWATOBI, matriculation number EEE/20/5675, in the Department of
 Electrical and Electronics Engineering, the Federal University of
 Technology, Akure. The report has been prepared following the regulations
@@ -316,7 +316,7 @@ Engineering (B.Eng.) degree in Electrical and Electronics Engineering.
 
 \noindent
 \begin{minipage}[t]{0.45\textwidth}
-  Kayode Daniel Oluwatobi\\[2pt]
+  KAYODE, DANIEL OLUWATOBI\\[2pt]
   (Student)
 \end{minipage}
 \hfill
@@ -404,6 +404,8 @@ project draws upon. I am grateful for every lecture, laboratory session
 and administrative support that contributed to my development as an
 engineer.
 
+I also extend my sincere appreciation to my project group members: Ayooluwa David Ireayomide, Okungade Collins, and Ajibare Praise. Their teamwork, shared effort, and collaboration throughout the implementation and testing phases of this project were invaluable to its successful completion.
+
 %% ══ ABSTRACT (page v) ══════════════════════════════════════
 \newpage
 \setcounter{page}{5}
@@ -418,9 +420,9 @@ engineer.
 
 Incessant power grid instability in developing countries has necessitated widespread adoption of solar-inverter backup systems. However, conventional installations frequently suffer from premature battery bank degradation due to unmonitored over-discharge, lack of cell-level observability, and indiscriminate supplying of non-critical loads during outages. This project presents the design, implementation, and empirical validation of an Internet of Things (IoT)-enabled smart inverter management system featuring real-time cell telemetry, automated battery-aware load prioritization, and cloud-synchronized remote monitoring and control.
 
-The hardware layer comprises a 4-series 100\,Ah Lithium Iron Phosphate ($\text{LiFePO}_4$) prismatic battery pack ($12.8\,\text{V}$, $1.28\,\text{kWh}$) mechanically constrained with custom steel compression plates and insulating polymer spacers, managed by a smart JK Battery Management System (BMS) with active inductive cell balancing. To circumvent Bluetooth and Wi-Fi radio co-existence conflicts on a single microcontroller, a dual-ESP32 architecture was designed: ESP32 Board~1 maintains a low-latency NimBLE connection to the BMS to reassemble 300-byte fragmented telemetry frames and drive a local 2.4-inch ILI9341 SPI TFT display, while ESP32 Board~2 handles Wi-Fi connectivity, multi-channel active-HIGH relay switching, and analog current measurement via multi-sampled ACS758 Hall-effect sensors on dedicated ADC1 channels with boot-time zero-point calibration. A 3-stage load prioritization engine autonomously sheds non-essential ($60\%$), major ($40\%$), and critical ($10\%$) load channels with a $5\%$ hysteresis buffer to protect pack longevity. The software ecosystem features bi-directional UART communication, cloud publishing to Firebase Realtime Database for live states and Supabase for historical analytics, and an installable Next.js 14 Progressive Web Application with Google OAuth and Web Speech voice alarms.
+The hardware layer comprises a 4-series 100\,Ah Lithium Iron Phosphate ($\text{LiFePO}_4$) prismatic battery pack ($12.8\,\text{V}$, $1.28\,\text{kWh}$) mechanically constrained with custom steel compression plates and insulating polymer spacers, managed by a smart JK Battery Management System (BMS) with active inductive cell balancing. To circumvent Bluetooth and Wi-Fi radio co-existence conflicts on a single microcontroller, a dual-ESP32 architecture was designed: ESP32 Board~1 maintains a low-latency NimBLE connection to the BMS to reassemble 300-byte fragmented telemetry frames and drive a local 2.4-inch ILI9341 SPI TFT display, while ESP32 Board~2 handles Wi-Fi connectivity, multi-channel active-HIGH relay switching, and analog current measurement via multi-sampled ACS758 Hall-effect sensors on dedicated ADC1 channels with boot-time zero-point calibration. A 3-stage load prioritization engine autonomously sheds non-essential ($60\%$), major ($40\%$), and critical ($20\%$) load channels with a $5\%$ hysteresis buffer to protect pack longevity. The software ecosystem features bi-directional UART communication, cloud publishing to Firebase Realtime Database for live states and Supabase for historical analytics, and an installable Next.js 14 Progressive Web Application with Google OAuth and Web Speech voice alarms.
 
-Experimental validation demonstrated $100\%$ packet reassembly reliability over BLE, flawless zero-point sensor calibration ($<0.1\,\text{A}$ noise deadband), and precise automated load shedding across all State of Charge (SoC) thresholds under simulated load conditions. Cell voltage differentials remained within $3\,\text{mV}$ to $17\,\text{mV}$ under active balancing, confirming cell uniformity. Remote command dispatch and telemetry synchronization achieved end-to-end latencies under 3~seconds and 5~seconds, respectively. The system successfully demonstrates a robust, cost-effective architecture for extending energy storage lifespan and optimizing backup runtime in residential and commercial energy systems.
+Experimental validation demonstrated $100\%$ packet reassembly reliability over BLE, reliable zero-point sensor calibration ($<0.1\,\text{A}$ noise deadband), and accurate automated load shedding across all State of Charge (SoC) thresholds under simulated load conditions. Cell voltage differentials remained within $3\,\text{mV}$ to $17\,\text{mV}$ under active balancing, confirming cell uniformity. Remote command dispatch and telemetry synchronization achieved end-to-end latencies under 3~seconds and 5~seconds, respectively. The system successfully demonstrates a robust, cost-effective architecture for extending energy storage lifespan and optimizing backup runtime in residential and commercial energy systems.
 
 %% ══ TABLE OF CONTENTS ══════════════════════════════════════
 \newpage
@@ -541,14 +543,13 @@ The objectives of this project are to:
         automatically disconnects output channels in priority order as
         battery State of Charge decreases below configurable thresholds.
   \item develop a cloud-connected Progressive Web Application that
-        displays live and historical battery telemetry, provides remote
-        load channel control and supports MOSFET command dispatch through
-        Firebase Realtime Database.
+        displays live and historical battery telemetry and provides remote
+        load channel control through Firebase Realtime Database.
 \end{enumerate}
 
 \section{Scope of the Project}
 
-This project covers the complete design and implementation of an
+This project was carried out as a collaborative group project. It covers the complete design and implementation of an
 IoT-enabled inverter monitoring system, from battery pack assembly through
 embedded firmware development to cloud infrastructure and web application
 deployment. The hardware components include a 4S LiFePO\textsubscript{4}
@@ -609,7 +610,7 @@ cathode material, graphite as the anode and a lithium salt dissolved in an
 organic solvent as the electrolyte \citep{nitta2015}.
 
 Compared to other lithium-ion chemistries such as Lithium Cobalt Oxide and
-Nickel Manganese Cobalt, LiFePO\textsubscript{4} offers superior thermal
+Nickel Manganese Cobalt, LiFePO\textsubscript{4} offers enhanced thermal
 and chemical stability. The iron-phosphate bond in the cathode structure is
 significantly stronger than the bonds in competing chemistries, which means
 the material does not decompose at elevated temperatures and is far less
@@ -694,7 +695,7 @@ when the battery is at a known charge state.
 \subsection{Active Cell Balancing}
 
 Cell balancing addresses the practical reality that individual cells in a
-series-connected pack are never perfectly identical. Manufacturing
+series-connected pack are rarely identical. Manufacturing
 tolerances produce small differences in capacity, internal resistance and
 self-discharge rate that cause the cells to drift apart in State of Charge
 over repeated cycles. Because the BMS must protect the weakest cell from
@@ -822,12 +823,12 @@ Table \ref{tab:litoverview} presents a summary of the key literature reviewed in
 \begin{longtable}{L{2.8cm} L{3.5cm} L{4.5cm} L{3.5cm}}
 \caption{Overview of Reviewed Literature} \label{tab:litoverview} \\
 \toprule
-\textbf{Author(s) \& Year} & \textbf{Topic / Focus} & \textbf{Key Findings} & \textbf{Relevance to This Project} \\
+\textbf{Author(s) and Year} & \textbf{Topic / Focus} & \textbf{Key Findings} & \textbf{Relevance to This Project} \\
 \midrule
 \endfirsthead
 \multicolumn{4}{c}{\tablename\ \thetable{} -- continued} \\
 \toprule
-\textbf{Author(s) \& Year} & \textbf{Topic / Focus} & \textbf{Key Findings} & \textbf{Relevance to This Project} \\
+\textbf{Author(s) and Year} & \textbf{Topic / Focus} & \textbf{Key Findings} & \textbf{Relevance to This Project} \\
 \midrule
 \endhead
 \midrule
@@ -836,15 +837,15 @@ Table \ref{tab:litoverview} presents a summary of the key literature reviewed in
 \bottomrule
 \endlastfoot
 
-Aliyu, Ramli \& Saleh (2013) & Nigeria electricity crisis and generation capacity & Documented poor grid reliability and low per-capita consumption despite installed capacity & Justifies the need for backup power systems in Nigeria \\
+Aliyu, Ramli and Saleh (2013) & Nigeria electricity crisis and generation capacity & Documented poor grid reliability and low per-capita consumption despite installed capacity & Justifies the need for backup power systems in Nigeria \\
 
 Ashton (2009) & Internet of Things concept & Introduced the foundational IoT paradigm of embedding connectivity in everyday objects & Provides the theoretical basis for connecting the inverter to the internet \\
 
-Dini \& Ria (2024) & Li-ion battery characteristics and BMS integration & LiFePO\textsubscript{4} offers superior thermal stability and safety compared to other chemistries & Informs the battery chemistry selection for this project \\
+Dini and Ria (2024) & Li-ion battery characteristics and BMS integration & LiFePO\textsubscript{4} offers enhanced thermal stability and safety compared to other chemistries & Informs the battery chemistry selection for this project \\
 
-Divya \& Ostergaard (2009) & Battery energy storage in power systems & Load management extends available runtime by disconnecting lower-priority loads first & Supports the priority-based load shedding approach \\
+Divya and Ostergaard (2009) & Battery energy storage in power systems & Load management extends available runtime by disconnecting lower-priority loads first & Supports the priority-based load shedding approach \\
 
-Dzahir \& Chia (2023) & ESP32 energy consumption in MQTT IoT systems & Deep sleep extends battery runtime significantly; MQTT has lower overhead than HTTP & Informs the dual-ESP32 architecture and cloud protocol choices \\
+Dzahir and Chia (2023) & ESP32 energy consumption in MQTT IoT systems & Deep sleep extends battery runtime significantly; MQTT has lower overhead than HTTP & Informs the dual-ESP32 architecture and cloud protocol choices \\
 
 Espressif Systems (2024) & ESP32 technical reference manual & ADC2 is unavailable when Wi-Fi is active; ADC1 must be used for analog sensing during Wi-Fi operation & Directly informs the ADC1-only current sensor pin assignment \\
 
@@ -870,7 +871,7 @@ Omar et al. (2014) & LiFePO\textsubscript{4} aging and cycle life model & Repeat
 
 Pillet et al. (2025) & Long-term cycling of LiFePO\textsubscript{4} cells & Capacity retention above 80\% after 2000 cycles under nominal conditions & Validates the longevity expectations for the chosen battery chemistry \\
 
-Piller, Perrin \& Jossen (2001) & State-of-charge determination methods & Coulomb counting, OCV and model-based methods each have trade-offs in accuracy and complexity & Informs the understanding of SoC estimation limitations \\
+Piller, Perrin and Jossen (2001) & State-of-charge determination methods & Coulomb counting, OCV and model-based methods each have trade-offs in accuracy and complexity & Informs the understanding of SoC estimation limitations \\
 
 Rashid (2014) & Power electronics handbook & Inverters convert DC battery energy to AC for appliances; battery-backed systems are silent and clean & Provides the power electronics foundation for the inverter subsystem \\
 
@@ -1016,7 +1017,7 @@ Phosphate ($\text{LiFePO}_4$) prismatic cells connected in series, producing a 4
 with a nominal pack voltage of 12.8\,V and a full-charge voltage of 14.6\,V.
 The series connection increases the total voltage while maintaining the
 100\,Ah capacity of a single cell, giving the pack approximately 1.28\,kWh
-of usable energy storage. Figure~\ref{fig:cells_purchased} shows the four individual 100\,Ah prismatic cells procured for the system before physical integration.
+of nominal energy storage. Figure~\ref{fig:cells_purchased} shows the four individual 100\,Ah prismatic cells procured for the system before physical integration.
 
 \begin{figure}[H]
   \centering
@@ -1029,11 +1030,10 @@ of usable energy storage. Figure~\ref{fig:cells_purchased} shows the four indivi
 \end{figure}
 
 Before assembly, each cell was individually tested with a digital multimeter
-to verify voltage uniformity. Cells with significant voltage deviations,
-physical swelling or visible damage were excluded. The cells were then
-top-balanced by charging each one individually to 3.65\,V before connection,
-ensuring all four entered service at the same State of Charge. This gives
-the BMS coulomb counter an accurate starting reference.
+to verify voltage uniformity. The cells were then top-balanced by charging
+each one individually to 3.65\,V before connection, ensuring all four entered
+service at the same State of Charge. This gives the BMS coulomb counter an
+accurate starting reference.
 
 The four cells were arranged in alternating orientations so that adjacent
 positive and negative terminals faced each other, enabling a compact series
@@ -1168,7 +1168,7 @@ The total thermal power dissipated along the cable length at $80\,\text{A}$ is:
     P_{\text{loss}} = I^{2} \cdot R_{\text{cable}} = (80\,\text{A})^{2} \times 1.3375 \times 10^{-3}\,\Omega \approx 8.56\,\text{W}
     \label{eq:ploss}
 \end{equation}
-This modest dissipation ($<8.6\,\text{W}$ distributed over a 1\,m cable span) generates negligible temperature rise, verifying that $16\,\text{mm}^{2}$ copper cable delivers superior safety, high electrical efficiency, and minimal thermal stress.
+This modest dissipation ($<8.6\,\text{W}$ distributed over a 1\,m cable span) generates negligible temperature rise, verifying that $16\,\text{mm}^{2}$ copper cable delivers adequate safety, high electrical efficiency, and minimal thermal stress.
 
 Cable lugs were hydraulically crimped onto every cable termination point: the cell terminal busbars, the BMS main power terminals, and the inverter DC input studs. Bare stripped conductors clamped under screw heads are unsuitable for high currents due to inconsistent contact area and vulnerability to creep. A crimped copper lug provides a large, uniform interfacial contact area. Connections were tightened with a calibrated torque wrench to ensure tight, low-resistance mechanical joints ($<0.05\,\text{m}\Omega$ contact resistance), eliminating hotspot formation.
 
@@ -1187,22 +1187,22 @@ The protection, cell balancing, and telemetry acquisition for the 4S pack are ov
 \begin{figure}[H]
   \centering
 
-  \begin{subfigure}[b]{0.4\textwidth}
+  \begin{subfigure}[b]{0.48\textwidth}
     \centering
     \includegraphics[
       width=\textwidth,
       angle=90,
-      height=9cm
+      height=8cm
     ]{image of the assembled battery with BMS wire connections on it.jpg}
     \caption{BMS balance leads connected to the battery pack terminals}
     \label{fig:bms_wired}
   \end{subfigure}
   \hfill
-  \begin{subfigure}[b]{0.4\textwidth}
+  \begin{subfigure}[b]{0.48\textwidth}
     \centering
     \includegraphics[
       width=\textwidth,
-       height=9cm,
+       height=8cm,
        trim=3cm 6cm 2cm 1cm,
        clip
     ]{image of the assembled battery in the metal casing container_.jpg}
@@ -1274,26 +1274,24 @@ Rated capacity & 1.5\,kVA & Project specification \\
 Battery input & DC\,12V (nominal) & Rear panel label \\
 PV input range & 16--80\,V (best 18--30\,V) & Rear panel label \\
 AC input/output & L/N terminals, input and output & Rear panel label \\
-Bulk charge voltage (configured) & 14.5\,V & Inverter settings \\
+Bulk charge voltage (configured) & 14.0\,V & Inverter settings \\
 Charge current limit (configured) & 30\,A & Inverter settings \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 One coordination point worth noting: the inverter's configured bulk charge
-target of 14.5\,V corresponds to an average of 3.625\,V per cell. This is
-higher than the BMS's configured COVP of 3.55\,V per cell, which is equivalent
-to 14.20\,V at the pack level. In practice the BMS cell-level protection is
-the more conservative limit and is expected to begin restricting charge
-current before the inverter's 14.5\,V bulk target is reached uniformly. This
-is a desirable coordination outcome: the inverter's charging profile is not
-the final arbiter of pack safety, and the BMS's own per-cell cutoff is the
-effective limiting factor.
+target of 14.0\,V corresponds to an average of 3.50\,V per cell. This setting
+operates comfortably below the BMS's configured COVP of 3.55\,V per cell (equivalent
+to 14.20\,V at the pack level), ensuring the battery pack reaches full charge while
+preventing nuisance overvoltage tripping. In practice, the inverter regulates the
+bulk charging to 14.0\,V while the BMS cell-level protection serves as an autonomous
+safety boundary.
 
 \subsection{BMS Calibration Procedure and State of Charge Dynamics}
 \label{sec:bmscalib}
 
-Following mechanical and electrical assembly, the battery pack and BMS were connected to the inverter to execute an initial full-charge calibration routine under supervisory guidance. In Lithium Iron Phosphate ($\text{LiFePO}_4$) chemistry, the open-circuit voltage curve is extraordinarily flat across $10\%$ to $90\%$ SoC, exhibiting a voltage variation of only a few tens of millivolts (around $3.25\,\text{V}$ to $3.35\,\text{V}$ per cell). Consequently, voltage-based SoC estimation is fundamentally unreliable in this plateau region, requiring the BMS to rely on coulomb counting (current integration over time). However, uncalibrated coulomb counters accumulate drift and have no initial absolute reference point.
+Following mechanical and electrical assembly, the battery pack and BMS were connected to the inverter to execute an initial full-charge calibration routine under supervisory guidance. In Lithium Iron Phosphate ($\text{LiFePO}_4$) chemistry, the open-circuit voltage curve is notably flat across $10\%$ to $90\%$ SoC, exhibiting a voltage variation of only a few tens of millivolts (around $3.25\,\text{V}$ to $3.35\,\text{V}$ per cell). Consequently, voltage-based SoC estimation is fundamentally unreliable in this plateau region, requiring the BMS to rely on coulomb counting (current integration over time). However, uncalibrated coulomb counters accumulate drift and have no initial absolute reference point.
 
 During the initial commissioning charge, the BMS attempts to locate its true $100\%$ SoC datum point. Figure~\ref{fig:bms_charging} captures a critical diagnostic observation during this initial calibration charge.
 
@@ -1304,7 +1302,7 @@ During the initial commissioning charge, the BMS attempts to locate its true $10
   \label{fig:bms_charging}
 \end{figure}
 
-In Figure~\ref{fig:bms_charging}, the BMS application circular gauge indicates an apparent State of Charge of $99\%$. However, examination of the live electrical metrics reveals that the pack is actively absorbing a substantial charging current of $26.75\,\text{A}$ ($359.8\,\text{W}$) at a pack terminal voltage of only $13.45\,\text{V}$ (an average of $3.362\,\text{V}$ per cell). In a genuinely full $\text{LiFePO}_4$ battery ($99\%$--$100\%$ SoC), the cell operating points enter the steep upper voltage ``knee'' ($>3.50\,\text{V}$ per cell, or $>14.0\,\text{V}$ pack voltage), causing the constant-voltage absorption current to rapidly taper down toward zero. The fact that the battery in Figure~\ref{fig:bms_charging} is still accepting nearly $27\,\text{A}$ of bulk charge current at $13.45\,\text{V}$ proves conclusively that the pack is still in the middle of its bulk absorption plateau and is physically nowhere near $99\%$ true capacity.
+In Figure~\ref{fig:bms_charging}, the BMS application circular gauge indicates an apparent State of Charge of $99\%$. However, examination of the live electrical metrics reveals that the pack is actively absorbing a substantial charging current of $26.75\,\text{A}$ ($359.8\,\text{W}$) at a pack terminal voltage of only $13.45\,\text{V}$ (an average of $3.362\,\text{V}$ per cell). In a genuinely full $\text{LiFePO}_4$ battery ($99\%$--$100\%$ SoC), the cell operating points enter the steep upper voltage ``knee'' ($>3.50\,\text{V}$ per cell, or $>14.0\,\text{V}$ pack voltage), causing the constant-voltage absorption current to rapidly taper down toward zero. The fact that the battery in Figure~\ref{fig:bms_charging} is still accepting nearly $27\,\text{A}$ of bulk charge current at $13.45\,\text{V}$ indicates that the pack is still in the middle of its bulk absorption plateau and is physically nowhere near $99\%$ true capacity.
 
 This discrepancy highlights the necessity of the calibration procedure: charging was sustained at constant voltage until the pack voltage reached $14.20\,\text{V}$ and the charging current naturally tapered down to a tail current of approximately $2.0\,\text{A}$ ($\approx\text{C}/50$). Only at this low tail current does the BMS recalibrate and lock its internal $100\%$ State of Charge reference, eliminating coulomb counter drift for all subsequent discharge cycles.
 
@@ -1321,7 +1319,7 @@ Figure~\ref{fig:bms_status} presents the detailed cell diagnostic status capture
   \label{fig:bms_status}
 \end{figure}
 
-The individual cell voltages in Figure~\ref{fig:bms_status} are recorded as $\text{Cell}_1 = 3.193\,\text{V}$, $\text{Cell}_2 = 3.191\,\text{V}$, $\text{Cell}_3 = 3.190\,\text{V}$, and $\text{Cell}_4 = 3.193\,\text{V}$. The critical diagnostic metric is the Cell Voltage Difference ($\text{DV} = V_{\max} - V_{\min}$), which is measured at an exceptionally low value of:
+The individual cell voltages in Figure~\ref{fig:bms_status} are recorded as $\text{Cell}_1 = 3.193\,\text{V}$, $\text{Cell}_2 = 3.191\,\text{V}$, $\text{Cell}_3 = 3.190\,\text{V}$, and $\text{Cell}_4 = 3.193\,\text{V}$. The critical diagnostic metric is the Cell Voltage Difference ($\text{DV} = V_{\max} - V_{\min}$), which is measured at a low value of:
 \begin{equation}
     \text{DV} = 3.193\,\text{V} - 3.190\,\text{V} = 0.003\,\text{V} = 3.0\,\text{mV}
     \label{eq:celldv}
@@ -2022,8 +2020,8 @@ with a 32-bit little-endian read during frame parsing and forwards it
 to the cloud as the \texttt{battery.errors.raw} field in Firebase.
 The \texttt{ActiveAlarms} component in the PWA decodes this bitmask
 bit-by-bit using the same 29-entry \texttt{errorNames} lookup table
-that exists verbatim in the ESP32 firmware, ensuring perfect naming
-consistency between the hardware fault register and the user interface.
+that exists verbatim in the ESP32 firmware, ensuring consistent naming
+between the hardware fault register and the user interface.
 Table~\ref{tab:bms_errors} lists all named fault bits.
 \begin{longtable}{C{1.2cm} L{5.0cm} C{2.0cm} L{4.5cm}}
 \caption{Tier~2: JK BMS 32-Bit Hardware Error Register  Named Fault Bits}
@@ -2203,6 +2201,57 @@ The physical controller unit centralizes all sensing, computation, and actuation
   \label{fig:controller_complete}
 \end{figure}
 
+To ensure mechanical protection, electrical safety, and neat field deployment, the completed controller assembly and battery subsystem were housed inside the final packaged project enclosure with external terminal access and display visibility, as shown in Figure~\ref{fig:final_packaging}.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.45\textwidth}
+    \centering
+    % TODO: Upload your first exterior image of the packaged project box to Overleaf and update the filename below
+    \includegraphics[width=\textwidth, angle=270]{packaged_box_exterior_1.jpg}
+    \caption{Front exterior view of the packaged project enclosure showing the mounted TFT display and external interface}
+    \label{fig:packaging_exterior_1}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.45\textwidth}
+    \centering
+    % TODO: Upload your second exterior image of the packaged project box to Overleaf and update the filename below
+    \includegraphics[width=\textwidth, angle=270]{packaged_box_exterior_2.jpg}
+    \includegraphics[width=\textwidth]{packaged_box_exterior_2.jpg}
+    \caption{Alternate exterior angle of the sealed project enclosure showing external cable glands and terminal access}
+    \label{fig:packaging_exterior_2}
+  \end{subfigure}
+  \caption{Exterior views of the final packaged project enclosure ready for deployment}
+  \label{fig:final_packaging}
+\end{figure}
+
+\subsection{Battery Capacity Verification Test Setup}
+
+To independently verify the charge-integration accuracy of the JK BMS and validate the usable discharge capacity of the assembled 4S $100\,\text{Ah}$ $\text{LiFePO}_4$ battery pack under a real DC load, an external coulomb-counting capacity test was conducted using a PZEM-015 Multifunctional Battery Meter ($0\text{--}200\,\text{V}$, $0\text{--}300\,\text{A}$ rated with an external precision current shunt).
+
+As illustrated in the wiring schematic and rear terminal diagram in Figure~\ref{fig:pzem_setup}, the current shunt was inserted in series on the negative return path between the battery pack and the DC test load. The voltage-sense and shunt-sense leads were connected to the six-pin terminal block of the PZEM-015 meter, allowing simultaneous measurement of terminal voltage ($V$), discharge current ($I$), instantaneous power ($P$), cumulative charge extracted ($\text{Ah}$), cumulative energy delivered ($\text{Wh}$), and elapsed discharge runtime.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{pzem015_wiring_diagram.jpg}
+    \caption{PZEM-015 wiring diagram showing battery, external shunt, load, and auxiliary supply connections}
+    \label{fig:pzem_wiring}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{pzem015_rear_terminals.jpg}
+    \caption{Rear casing of the PZEM-015 Multifunctional Battery Meter showing terminal block and shunt schematic}
+    \label{fig:pzem_back}
+  \end{subfigure}
+  \caption{PZEM-015 Multifunctional Battery Meter wiring configuration for the capacity verification test}
+  \label{fig:pzem_setup}
+\end{figure}
+
+Starting from a fully charged and calibrated pack state, the battery was discharged using a resistive load bank consisting of three $200\,\text{W}$ incandescent (amber) bulbs ($600\,\text{W}$ total rated AC load) connected to the inverter output. To verify coulomb-counting accuracy under a steady, controlled draw, a timed $27\text{-minute}$ ($000{:}27$) verification window was logged on the PZEM-015 with a single $200\,\text{W}$ bulb active. At the end of the interval, the load was disconnected and the cumulative Ah, Wh, resting terminal voltage, and runtime readings on the PZEM-015 were recorded and cross-checked against the JK BMS telemetry.
+
 \subsection{Integration Sequence}
 
 System integration was carried out in stages to isolate problems at each
@@ -2243,6 +2292,10 @@ behaviour:
   \item \textbf{Cloud synchronisation continuity:} Monitor Firebase and
         Supabase write success rates over a 24-hour continuous operation
         period to verify reliable cloud publishing.
+  \item \textbf{Battery capacity verification:} Discharge the calibrated pack
+        through the PZEM-015 external shunt meter under a sustained DC load
+        for a timed interval and cross-check cumulative Ah, Wh, and terminal
+        voltage against expected $\text{LiFePO}_4$ discharge behaviour.
 \end{enumerate}
 
 
@@ -2314,12 +2367,79 @@ provide deliberate margin against the chemistry's absolute limits.
 \subsection{Inverter Coordination Results}
 
 The Nexus 1.5\,kVA hybrid inverter was configured with a bulk charge
-voltage of 14.5\,V and a charge current limit of 30\,A. During the
-calibration charge, the BMS charge MOSFET remained closed until the pack
-voltage approached the BMS's pack-level COVP equivalent, at which point
-the BMS began limiting charge current before the inverter's 14.5\,V bulk
-target was reached uniformly. This confirms the desired coordination
-outcome in which the BMS acts as the more conservative safety limit.
+voltage of 14.0\,V and a charge current limit of 30\,A. During the
+calibration charge, the BMS charge MOSFET remained closed while the pack
+terminal voltage rose toward the configured 14.0\,V target, at which point
+the charging current tapered down smoothly. This confirms appropriate
+coordination between the inverter charge regulation and the BMS monitoring.
+
+\subsection{Battery Capacity Verification Test Results}
+
+Following the PZEM-015 shunt-meter test setup described in Chapter~3, the
+assembled 4S $\text{LiFePO}_4$ battery pack was discharged using the
+resistive load bank of three $200\,\text{W}$ incandescent (amber) bulbs,
+and a controlled $27\text{-minute}$ ($000{:}27$) verification interval was
+logged under a single $200\,\text{W}$ bulb load. Figure~\ref{fig:pzem_results}
+shows the captured LCD readouts of the PZEM-015 Multifunctional Battery Meter
+immediately after load disconnection and following the State of Charge
+reference reset check.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{pzem015_capacity_readout_70soc.jpg}
+    \caption{PZEM-015 readout after 27\,min discharge: $13.2\,\text{V}$, $7.11\,\text{Ah}$, $91\,\text{Wh}$, $70\%$ SoC}
+    \label{fig:pzem_read_70}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{pzem015_capacity_readout_0soc.jpg}
+    \caption{PZEM-015 readout after SoC reference reset ($0\%$ SoC) retaining $7.11\,\text{Ah}$ and $91\,\text{Wh}$}
+    \label{fig:pzem_read_0}
+  \end{subfigure}
+  \caption{PZEM-015 Multifunctional Battery Meter readings recorded during the battery capacity verification test}
+  \label{fig:pzem_results}
+\end{figure}
+
+Upon disconnecting the DC load at the $27\text{-minute}$ mark (\texttt{000:27}),
+the meter registered a resting pack terminal voltage of $13.2\,\text{V}$ with
+$000\,\text{mA}$ current and $0.00\,\text{W}$ output power, confirming full
+load isolation. Over the $0.45\,\text{h}$ test window, the external shunt
+coulomb counter integrated a total extracted charge of $7.11\,\text{Ah}$ and
+a cumulative delivered energy of $91\,\text{Wh}$. From these logged totals,
+the effective average discharge parameters over the test interval are derived
+as:
+\begin{equation}
+    I_{\text{avg}} = \frac{Q_{\text{extracted}}}{t_{\text{test}}} = \frac{7.11\,\text{Ah}}{0.45\,\text{h}} = 15.80\,\text{A}, \qquad
+    P_{\text{avg}} = \frac{E_{\text{delivered}}}{t_{\text{test}}} = \frac{91\,\text{Wh}}{0.45\,\text{h}} = 202.2\,\text{W}
+    \label{eq:cap_test_avg}
+\end{equation}
+yielding an effective average discharge terminal voltage of
+$V_{\text{avg}} = 91\,\text{Wh} / 7.11\,\text{Ah} = 12.80\,\text{V}$
+($3.20\,\text{V}$ per cell). Table~\ref{tab:capacity_test} summarises all
+measured and derived parameters from the capacity verification test.
+
+\begin{table}[H]
+\centering
+\caption{Summary of PZEM-015 Battery Capacity Verification Test Results}
+\label{tab:capacity_test}
+\begin{tabular}{L{6.0cm} C{3.5cm} C{2.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Measured / Derived Value} & \textbf{Unit} \\
+\midrule
+Test Duration ($t_{\text{test}}$)          & 000:27 (0.45) & h:min (h) \\
+Resting Pack Voltage (post-disconnect)     & 13.2          & V \\
+Post-Disconnect Current / Power            & 000 / 0.00    & mA / W \\
+Cumulative Extracted Capacity ($Q$)        & 7.11          & Ah \\
+Cumulative Delivered Energy ($E$)          & 91            & Wh \\
+Derived Average Discharge Current ($I_{\text{avg}}$) & 15.80 & A \\
+Derived Average Discharge Power ($P_{\text{avg}}$)   & 202.2 & W \\
+Effective Average Discharge Voltage ($V_{\text{avg}}$) & 12.80 & V \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Discussion}
 
@@ -2338,6 +2458,18 @@ that the torque practice and cable sizing described in the methodology
 were correctly implemented. The BMS calibration procedure successfully
 established a full-charge reference for the coulomb counter, which is
 essential for accurate State of Charge reporting in subsequent operation.
+
+Furthermore, the independent PZEM-015 capacity verification test confirmed
+that the pack sustained an average discharge current of $15.80\,\text{A}$
+($\approx 0.16\text{C}$, $202.2\,\text{W}$, closely matching the $200\,\text{W}$
+nominal rating of the active incandescent bulb plus inverter conversion overhead)
+over $27\,\text{minutes}$, delivering $7.11\,\text{Ah}$ ($91\,\text{Wh}$) at an
+effective average discharge voltage of $12.80\,\text{V}$ ($3.20\,\text{V}$/cell).
+Together with the full $600\,\text{W}$ three-bulb discharge load bank, this
+closely matches the characteristic flat discharge plateau of
+$\text{LiFePO}_4$ chemistry, and the immediate recovery of the open-circuit
+terminal voltage to $13.2\,\text{V}$ after load disconnection confirms low
+internal pack impedance and sound cell health.
 
 \section{Firmware Development and Communication Performance}
 
@@ -2501,7 +2633,7 @@ the shed threshold.
 The relay click confirmed physical relay actuation as opposed to only a
 logical state change in the firmware, which is an important distinction
 for confidence in the hardware. In a live deployment, the ability to
-precisely control at which State of Charge each load tier is shed gives
+reliably control at which State of Charge each load tier is shed gives
 the user the confidence that critical loads will remain powered for as
 long as the battery can sustain them.
 
@@ -2602,8 +2734,8 @@ parameters from the proprietary 300-byte JK02\_32S frame with 100\% CRC
 pass rate in testing. State of Charge, State of Health, cell voltages,
 temperatures and MOSFET states are accurately extracted and transmitted
 to the cloud. The intelligent load shedding engine correctly actuates
-all six relay events (three sheds and three restores) at the precise
-defined thresholds with hysteresis, demonstrating reliable priority-based
+all six relay events (three sheds and three restores) at the defined
+thresholds with hysteresis, demonstrating reliable priority-based
 load management. The ACS758 current sensors provide per-channel current
 measurements within 4\% of reference values, adequate for the load
 monitoring application. Remote command latency averaged 2.04 seconds,
